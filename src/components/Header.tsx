@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { NAV } from "@/lib/nav";
 import { NavAnchor } from "./NavAnchor";
 import { MobileMenu } from "./MobileMenu";
-import { XLink } from "./XLink";
+import { GitHubLink, XLink } from "./XLink";
 import { PondPeekBadge } from "./PondPeek";
+import { WalletButton } from "./wallet/WalletButton";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -21,7 +22,7 @@ export function Header() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 1024px)");
     const onMq = () => mq.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
     mq.addEventListener("change", onMq);
@@ -40,10 +41,10 @@ export function Header() {
         <div className="glass flex items-center rounded-[22px] py-2 pl-5 pr-2 md:rounded-[26px] md:pl-6">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Memes Pool, home">
             <PondPeekBadge className="h-8 w-8" />
-            <span className="font-display text-[1.25rem] font-bold leading-none tracking-[-0.03em]">Memes Pool</span>
+            <span className="whitespace-nowrap font-display text-[1.25rem] font-bold leading-none tracking-[-0.03em]">Memes Pool</span>
           </Link>
 
-          <nav aria-label="Primary" className="ml-auto mr-4 hidden md:block">
+          <nav aria-label="Primary" className="ml-auto mr-4 hidden lg:block">
             <ul className="m-0 flex list-none items-center gap-1 p-0">
               {NAV.map((item) => (
                 <li key={item.label}>
@@ -56,19 +57,22 @@ export function Header() {
             </ul>
           </nav>
 
-          <XLink className="mr-2 hidden md:inline-flex" />
+          <GitHubLink className="mr-2 hidden lg:inline-flex" />
+          <XLink className="mr-2 hidden lg:inline-flex" />
 
-          <NavAnchor href="/#app" className="btn-solid hidden md:inline-flex">
+          <NavAnchor href="/#app" className="btn-ghost mr-2 hidden xl:inline-flex">
             Enter
             <svg className="arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M0 5h12M8 1l4 4-4 4" /></svg>
           </NavAnchor>
 
-          <XLink className="ml-auto mr-2 md:hidden" />
+          <XLink className="ml-auto mr-2 lg:hidden" />
+
+          <WalletButton className="mr-2 hidden md:block lg:mr-0" />
 
           <button
             ref={toggleRef}
             type="button"
-            className="btn-solid md:hidden"
+            className="btn-solid lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}

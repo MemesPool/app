@@ -1,0 +1,9 @@
+/brand
+/docs
+/dist
+/contracts
+/sessions
+/.secrets
+.env
+.env.*
+*.tsbuildinfo

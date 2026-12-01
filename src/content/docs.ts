@@ -10,7 +10,8 @@ export type Block =
   | { type: "steps"; items: { title: string; text: string }[] }
   | { type: "table"; head: string[]; rows: string[][] }
   | { type: "defs"; items: { term: string; text: string }[] }
-  | { type: "callout"; kind: "Note" | "Example"; text: string };
+  | { type: "callout"; kind: "Note" | "Example"; text: string }
+  | { type: "contracts"; items: { name: string; address: string; text: string }[] };
 
 export interface DocSection {
   id: string;
@@ -272,6 +273,7 @@ export const DOC_PAGES: DocPage[] = [
         title: "Pro rata by share",
         blocks: [
           { type: "p", text: "Fees accrue to liquidity providers in proportion to their share of the pool. If you own 20% of a pool, you earn 20% of the fees it collects while you hold that share." },
+          { type: "callout", kind: "Note", text: "Tokens deposited into a pool do not earn launchpad holder rewards. While the token side of your position sits in a pool, it earns trading fees from the pool only." },
         ],
       },
       {
@@ -401,6 +403,43 @@ export const DOC_PAGES: DocPage[] = [
               { title: "Switch to Elysium", text: "Select the network in your wallet before you interact with a pool." },
             ],
           },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "contracts",
+    group: "Reference",
+    title: "Contracts",
+    summary: "The contracts behind Memes Pool.",
+    sections: [
+      {
+        id: "addresses",
+        title: "Addresses",
+        blocks: [
+          { type: "p", text: "Pools are standard Uniswap v4 pools. Memes Pool adds one hook that checks a pool when it is created and keeps a registry of opened pools. After that, swaps, deposits, fee collection and withdrawals go straight through Uniswap v4." },
+          {
+            type: "contracts",
+            items: [
+              { name: "FeeTierHook", address: "0x24DB6c3058E518Df626d07A79d7707Cbd804e000", text: "Checks every new pool: an eligible token, a pair of HYPE, KNTQ or MONTRA, and a fee from 0.3% to 3% in 0.1% steps. Holds no funds." },
+              { name: "LaunchStageVerifier", address: "0xaB249c3bf80027139f5318350E9bC6d33f12D7f3", text: "Reads the launchpad on chain to confirm that a token has graduated." },
+              { name: "PositionManager", address: "0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518", text: "The Uniswap v4 contract that holds positions as NFTs in your wallet." },
+            ],
+          },
+        ],
+      },
+      {
+        id: "pricing",
+        title: "Starting price",
+        blocks: [
+          { type: "p", text: "A new pool starts at the token's market price, read on chain from its launch pool. Prices in KNTQ come from on-chain HYPE/KNTQ pools. If a pool for the same token, pair and fee already exists at a price far from the market, the app does not let you add to it." },
+        ],
+      },
+      {
+        id: "risk",
+        title: "Risk",
+        blocks: [
+          { type: "callout", kind: "Note", text: "Contracts are unaudited. Use at your own risk." },
         ],
       },
     ],

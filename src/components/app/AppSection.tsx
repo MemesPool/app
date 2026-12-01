@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getAddress } from "viem";
+import { usePublicClient } from "wagmi";
+import { elysium } from "@/lib/chain";
+import { readPoolCounts } from "@/lib/pools";
 import { APP_EVENT, SELECT_EVENT, consumeCreate, consumeSelect } from "@/lib/appBus";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useTopTokens } from "@/hooks/useTopTokens";
@@ -6,9 +11,6 @@ import type { MontraToken } from "@/shared/types";
 import { BottomSheet } from "./BottomSheet";
 import { OpenPoolPanel } from "./OpenPoolPanel";
 import { PositionsList } from "./PositionsList";
-import { Toast } from "./Toast";
-
-const TOAST_MS = 2800;
 
 /** Second full-viewport page: the positions list on the left, the open-pool panel on the right. */
 export function AppSection() {
@@ -18,9 +20,11 @@ export function AppSection() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [wantCreate, setWantCreate] = useState(false);
   const [wantSelect, setWantSelect] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef(0);
   const sheetTimer = useRef(0);
+  const client = usePublicClient({ chainId: elysium.id });
+  const addrs = useMemo(() => state.tokens.map((t) => getAddress(t.address)), [state.tokens]);
+  // Pools already registered in our hook, per token (one multicall).
+  const counts = useQuery({ queryKey: ["poolCounts", addrs], queryFn: () => readPoolCounts(client!, addrs), enabled: Boolean(client) && addrs.length > 0, refetchInterval: 60_000 });
 
   const selected: MontraToken | null = state.tokens.find((t) => t.address === selectedAddr) ?? null;
 
@@ -73,24 +77,12 @@ export function AppSection() {
     if (wide) setSheetOpen(false);
   }, [wide]);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(toastTimer.current);
-      window.clearTimeout(sheetTimer.current);
-    },
-    [],
-  );
+  useEffect(() => () => window.clearTimeout(sheetTimer.current), []);
 
   const pick = useCallback((token: MontraToken) => {
     setSelectedAddr(token.address);
     if (!wide) setSheetOpen(true);
   }, [wide]);
-
-  const notify = useCallback(() => {
-    window.clearTimeout(toastTimer.current);
-    setToast("Pools open at launch.");
-    toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS);
-  }, []);
 
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
@@ -105,10 +97,10 @@ export function AppSection() {
 
       <div className="relative z-10 h-full px-3 pb-3 pt-[5.25rem] md:px-[5vw] md:pb-5 md:pt-[6.25rem]">
         <div className="glass flex h-full min-h-0 overflow-hidden !rounded-[22px] md:!rounded-[28px]">
-          <PositionsList state={state} selected={selectedAddr} onPick={pick} onRetry={retry} />
+          <PositionsList state={state} selected={selectedAddr} onPick={pick} onRetry={retry} poolCounts={counts.data} />
           {wide && (
             <aside aria-label="Open a pool" className="scroll-thin w-[24rem] shrink-0 overflow-y-auto overscroll-contain border-l border-white/10 bg-black/[0.14]">
-              <OpenPoolPanel key={selected?.address ?? "none"} token={selected} onAction={notify} />
+              <OpenPoolPanel key={selected?.address ?? "none"} token={selected} />
             </aside>
           )}
         </div>
@@ -116,10 +108,9 @@ export function AppSection() {
 
       {!wide && sheetOpen && selected && (
         <BottomSheet label="Open a pool" onClose={closeSheet}>
-          <OpenPoolPanel key={selected.address} token={selected} onAction={notify} />
+          <OpenPoolPanel key={selected.address} token={selected} />
         </BottomSheet>
       )}
-      <Toast message={toast} />
     </section>
   );
 }

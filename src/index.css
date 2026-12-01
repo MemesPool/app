@@ -39,6 +39,7 @@
   .nav-link { display: flex; align-items: center; gap: .55rem; padding: .6rem 1.05rem; border-radius: 9999px; font-size: .8rem; text-transform: uppercase; letter-spacing: .14em; color: rgb(240 237 230 / .8); transition: background-color .2s, color .2s; }
   .nav-link:hover, .nav-link:focus-visible { background: rgb(255 255 255 / .1); color: #fff; }
   .nav-num { font-size: .66rem; color: var(--color-coral); }
+  @media (max-width: 1279px) { .nav-link { padding: .6rem .7rem; } }
 
   .btn-solid { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.35rem; border-radius: 9999px; background: var(--color-bone); color: #0c0d0f; font-size: .8rem; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; cursor: pointer; border: 0; transition: background-color .2s, transform .2s; }
   .btn-solid:hover { background: #fff; }
@@ -95,6 +96,9 @@
   .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .6rem 1.1rem; border-radius: 9999px; border: 1px solid rgb(255 255 255 / .22); background: rgb(255 255 255 / .04); color: var(--color-bone); font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; cursor: pointer; transition: background-color .2s, border-color .2s; }
   .btn-ghost:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .4); }
   .btn-sm { padding: .42rem .85rem; font-size: .68rem; }
+  .btn-solid:disabled, .btn-ghost:disabled { opacity: .42; cursor: not-allowed; }
+  .btn-solid:disabled:hover { background: var(--color-bone); }
+  .btn-ghost:disabled:hover { background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .22); }
 
   .chip { padding: .45rem .8rem; border-radius: 9999px; border: 1px solid rgb(255 255 255 / .16); font-size: .75rem; color: rgb(240 237 230 / .75); background: rgb(255 255 255 / .03); cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
   .chip:hover { background: rgb(255 255 255 / .09); }

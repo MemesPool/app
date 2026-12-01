@@ -17,10 +17,49 @@ export interface MontraToken {
   migratedAt: string | null; // ISO
 }
 
-/** Preview-only shape of an LP position row (no amounts: the /positions page is a design preview). */
-export interface PositionPreview {
-  token: Pick<MontraToken, "address" | "symbol" | "image"> | null; // null while tokens load
-  pair: "HYPE" | "KNTQ" | "MONTRA";
-  feeTier: "0.3%" | "1%" | "3%";
-  status: "In range";
+export type PairSymbol = "HYPE" | "KNTQ" | "MONTRA";
+
+type Addr = `0x${string}`;
+
+/** Uniswap v4 PoolKey (currencies sorted, address(0) = native HYPE). */
+export interface PoolKey {
+  currency0: Addr;
+  currency1: Addr;
+  fee: number;
+  tickSpacing: number;
+  hooks: Addr;
+}
+
+/** A pool registered in FeeTierHook, with its live state from StateView. */
+export interface HookPool {
+  poolId: Addr;
+  key: PoolKey;
+  token: Addr;
+  pair: Addr;
+  pairSymbol: PairSymbol | null;
+  fee: number;
+  sqrtPriceX96: bigint;
+  liquidity: bigint;
+  openedAt: number; // unix seconds
+}
+
+/** An LP position NFT of the connected wallet in one of our pools. */
+export interface LpPosition {
+  tokenId: bigint;
+  poolId: Addr;
+  key: PoolKey;
+  tickLower: number;
+  tickUpper: number;
+  liquidity: bigint;
+  sqrtPriceX96: bigint;
+  amount0: bigint; // current principal, rounded down
+  amount1: bigint;
+  fees0: bigint; // uncollected
+  fees1: bigint;
+  poolLiquidity: bigint;
+  token: Addr; // the launch token side
+  tokenIsCurrency0: boolean;
+  pairSymbol: PairSymbol | null;
+  symbols: [string, string]; // currency0, currency1
+  decimals: [number, number];
 }

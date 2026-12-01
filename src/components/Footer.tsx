@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { PondPeekBadge } from "./PondPeek";
 import { NavAnchor } from "./NavAnchor";
-import { X_URL, XLink } from "./XLink";
+import { GITHUB_URL, GitHubLink, X_URL, XLink } from "./XLink";
 import { getPage } from "@/content/docs";
 
 interface FooterLink {
@@ -27,7 +27,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   { title: "Docs", links: docLinks },
-  { title: "Community", links: [{ label: "X (@memespoolHQ)", href: X_URL, external: true }] },
+  { title: "Community", links: [{ label: "X (@memespoolHQ)", href: X_URL, external: true }, { label: "GitHub", href: GITHUB_URL, external: true }] },
 ];
 
 const linkClass = "inline-block py-[3px] font-mono text-[0.84rem] text-bone/70 transition-colors hover:text-bone focus-visible:text-bone";
@@ -43,7 +43,10 @@ export function Footer() {
             <span className="font-display text-[1.55rem] font-bold leading-none tracking-[-0.035em]">Memes Pool</span>
           </Link>
           <p className="mb-3 mt-3 font-display text-[1.05rem] tracking-[-0.01em] text-bone/70">Every meme gets a pool.</p>
-          <XLink />
+          <span className="inline-flex gap-2">
+            <XLink />
+            <GitHubLink />
+          </span>
           <p className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.72rem] text-bone/50">
             <span>© 2026 Memes Pool</span>
             <Link to="/terms" className="transition-colors hover:text-bone focus-visible:text-bone">Terms</Link>

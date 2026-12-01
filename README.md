@@ -58,6 +58,10 @@ The token list is served by the serverless handlers in `api/`. They read their e
 
 The contracts are unaudited and contract addresses are coming soon. Treat this app as a preview until they are live.
 
+## Wallet and contracts
+
+The app connects wallets with wagmi and viem and talks to the deployed FeeTierHook at `0x24DB6c3058E518Df626d07A79d7707Cbd804e000` on Elysium (chain ID 99901). The contracts are unaudited, so use them at your own risk.
+
 ## License
 
 [MIT](LICENSE)

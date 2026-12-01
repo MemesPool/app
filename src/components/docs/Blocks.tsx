@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Block } from "@/content/docs";
+import { EXPLORER } from "@/lib/chain";
 
 /** Renders `backtick` spans as mono terms. */
 function Inline({ text }: { text: string }): ReactNode {
@@ -99,6 +100,22 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                   </div>
                 ))}
               </dl>
+            );
+          case "contracts":
+            return (
+              <ul key={i} className="glass my-6 list-none divide-y divide-white/10 !rounded-2xl p-0">
+                {b.items.map((c) => (
+                  <li key={c.address} className="px-5 py-4">
+                    <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <span className="font-display text-[1.05rem] font-semibold tracking-[-0.015em]">{c.name}</span>
+                      <a href={`${EXPLORER}/address/${c.address}`} target="_blank" rel="noreferrer" className="break-all font-mono text-[0.8rem] text-coral underline decoration-coral/40 underline-offset-2 hover:decoration-coral">
+                        {c.address} ↗
+                      </a>
+                    </p>
+                    <p className="m-0 mt-1.5 text-[0.9rem] leading-[1.65] text-bone/70">{c.text}</p>
+                  </li>
+                ))}
+              </ul>
             );
           case "callout":
             return (

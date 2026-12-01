@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NAV } from "@/lib/nav";
 import { NavAnchor } from "./NavAnchor";
+import { WalletButton } from "./wallet/WalletButton";
 
 interface MobileMenuProps {
   onNavigate: () => void;
@@ -40,7 +41,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
-      className="menu-panel fixed inset-0 z-40 flex flex-col px-5 pt-24 text-bone md:hidden"
+      className="menu-panel fixed inset-0 z-40 flex flex-col px-5 pt-24 text-bone lg:hidden"
     >
       <nav aria-label="Mobile" className="flex-1">
         <ul className="m-0 list-none border-t border-white/12 p-0">
@@ -54,8 +55,9 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
           ))}
         </ul>
       </nav>
-      <div className="pb-8">
-        <NavAnchor href="/#app" onClick={onNavigate} data-menu-focus className="btn-solid w-full justify-between">
+      <div className="grid gap-2.5 pb-8">
+        <WalletButton block up onNavigate={onNavigate} />
+        <NavAnchor href="/#app" onClick={onNavigate} data-menu-focus className="btn-ghost w-full !justify-between">
           Enter
           <svg className="arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M0 5h12M8 1l4 4-4 4" /></svg>
         </NavAnchor>

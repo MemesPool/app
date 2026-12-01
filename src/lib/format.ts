@@ -51,3 +51,33 @@ export function formatUsdAmount(n: number): string {
     n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
   return `$${n.toLocaleString("en-US", opts)}`;
 }
+
+/** Raw token amount to a short readable string: 18.0007, 0.00001234, 1.2M. */
+export function formatAmount(raw: bigint, decimals = 18, maxSig = 5): string {
+  if (raw === 0n) return "0";
+  const neg = raw < 0n;
+  const abs = neg ? -raw : raw;
+  const base = 10n ** BigInt(decimals);
+  const whole = abs / base;
+  let out: string;
+  if (whole >= 1_000_000n) {
+    out = compact(Number(whole));
+  } else {
+    const n = Number(abs) / Number(base);
+    if (n >= 1) out = n.toLocaleString("en-US", { maximumFractionDigits: Math.max(0, maxSig - String(whole).length) });
+    else if (n >= 1e-9) out = n.toPrecision(Math.min(maxSig, 4)).replace(/0+$/, "").replace(/\.$/, "");
+    else out = "<0.000000001";
+  }
+  return neg ? `-${out}` : out;
+}
+
+/** Exact decimal string for an input field (no grouping, trailing zeros trimmed). */
+export function toInputAmount(raw: bigint, decimals = 18, maxDecimals = 8): string {
+  const base = 10n ** BigInt(decimals);
+  const whole = raw / base;
+  const frac = (raw % base).toString().padStart(decimals, "0").slice(0, maxDecimals).replace(/0+$/, "");
+  return frac ? `${whole}.${frac}` : whole.toString();
+}
+
+/** "0x12ab…cdef" */
+export const shortAddress = (a: string): string => `${a.slice(0, 6)}…${a.slice(-4)}`;

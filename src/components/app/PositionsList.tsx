@@ -20,6 +20,8 @@ interface PositionsListProps {
   selected: string | null;
   onPick: (token: MontraToken) => void;
   onRetry: () => void;
+  /** Our pools per token address (lowercase), when loaded. */
+  poolCounts?: Map<string, number>;
 }
 
 interface RankedToken {
@@ -63,7 +65,7 @@ function SkeletonRows() {
   );
 }
 
-export function PositionsList({ state, selected, onPick, onRetry }: PositionsListProps) {
+export function PositionsList({ state, selected, onPick, onRetry, poolCounts }: PositionsListProps) {
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("marketCapUsd");
   const [dir, setDir] = useState<SortDir>("desc");
@@ -190,6 +192,11 @@ export function PositionsList({ state, selected, onPick, onRetry }: PositionsLis
                         <span className="truncate">{token.symbol}</span>
                         {token.official && (
                           <span className="shrink-0 rounded-full border border-coral/50 px-1.5 py-px text-[0.58rem] uppercase tracking-[0.12em] text-coral">Official</span>
+                        )}
+                        {(poolCounts?.get(token.address.toLowerCase()) ?? 0) > 0 && (
+                          <span className="shrink-0 rounded-full bg-[#9fd6ab]/15 px-1.5 py-px text-[0.58rem] uppercase tracking-[0.12em] text-[#9fd6ab]">
+                            {poolCounts?.get(token.address.toLowerCase())} {poolCounts?.get(token.address.toLowerCase()) === 1 ? "pool" : "pools"}
+                          </span>
                         )}
                       </span>
                     </span>
