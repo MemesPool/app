@@ -11,6 +11,7 @@ export interface MontraToken {
   holders: number | null;
   createdAt: string | null; // ISO
   quote: string | null; // pair asset symbol (e.g. HYPE, KNTQ)
+  quoteUsd: number | null; // USD price of that pair asset, as sent with the token
   official: boolean; // the Montra token itself
   migrated: boolean; // completed its launch curve and moved to open trading; required for a pool
   migrationProgressPct: number | null; // 0..100

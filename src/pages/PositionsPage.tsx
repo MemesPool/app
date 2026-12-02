@@ -19,6 +19,7 @@ import { ADD_SLIPPAGE_BPS, addressUrl, elysium, TX_DEADLINE_SECONDS } from "@/li
 import { cn } from "@/lib/cn";
 import { formatAmount } from "@/lib/format";
 import { readPositions } from "@/lib/positions";
+import { buildUsdPrices, formatUsdTotal, totalUsd, type UsdPrices } from "@/lib/usd";
 import { approvalSteps, pmStep } from "@/lib/txSteps";
 import { getAmountsForLiquidity, getSqrtPriceAtTick, maxUsableTick, minUsableTick } from "@/lib/v4math";
 import type { LpPosition } from "@/shared/types";
@@ -32,19 +33,22 @@ const LABEL = "whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-[0.
 const COLS = "md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]";
 const feeText = (pips: number): string => `${(pips / 10000).toFixed(1)}%`;
 
-function Summary({ positions }: { positions: LpPosition[] | null }) {
+function Summary({ positions, prices }: { positions: LpPosition[] | null; prices: UsdPrices | null }) {
+  const usd = (field: "principal" | "fees"): string | null => (positions && prices ? formatUsdTotal(totalUsd(positions, field, prices)) : null);
   const cells = positions
     ? [
+        { l: "Position value", v: usd("principal"), wide: true },
+        { l: "Uncollected fees", v: usd("fees"), wide: true },
         { l: "Open positions", v: String(positions.filter((p) => p.liquidity > 0n).length) },
         { l: "Pools", v: String(new Set(positions.map((p) => p.poolId)).size) },
         { l: "With unclaimed fees", v: String(positions.filter((p) => p.fees0 > 0n || p.fees1 > 0n).length) },
       ]
-    : [{ l: "Open positions", v: null }, { l: "Pools", v: null }, { l: "With unclaimed fees", v: null }];
+    : [{ l: "Position value", v: null, wide: true }, { l: "Uncollected fees", v: null, wide: true }, { l: "Open positions", v: null }, { l: "Pools", v: null }, { l: "With unclaimed fees", v: null }];
   return (
-    <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/12 bg-white/10">
-      {cells.map(({ l, v }) => (
-        <div key={l} className="bg-[#101113]/90 px-3 py-4 md:px-5">
-          <dt className={LABEL}>{l}</dt>
+    <dl className="m-0 grid grid-cols-6 gap-px overflow-hidden rounded-2xl border border-white/12 bg-white/10 md:grid-cols-5">
+      {cells.map(({ l, v, wide }) => (
+        <div key={l} className={cn("bg-[#101113]/90 px-3 py-4 md:col-span-1 md:px-5", wide ? "col-span-3" : "col-span-2")}>
+          <dt className={cn(LABEL, "whitespace-normal! lg:whitespace-nowrap!")}>{l}</dt>
           <dd className="m-0 mt-2 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.03em]">{v ?? <Bar w="w-12 md:w-20" className="mt-1 h-3.5" />}</dd>
         </div>
       ))}
@@ -275,7 +279,7 @@ function Row({ p, owner, logo, onChanged }: { p: LpPosition; owner: Address; log
 function SkeletonList() {
   return (
     <>
-      <Summary positions={null} />
+      <Summary positions={null} prices={null} />
       <ul className="m-0 mt-9 grid list-none gap-3 p-0" aria-hidden="true">
         {[0, 1].map((i) => (
           <li key={i} className="glass !rounded-2xl p-4 md:px-5">
@@ -302,6 +306,7 @@ function Positions({ owner }: { owner: Address }) {
   const { state } = useTopTokens(50);
   const q = useQuery({ queryKey: ["positions", owner], queryFn: () => readPositions(client!, owner), enabled: Boolean(client), refetchInterval: 30_000 });
   const logos = useMemo(() => new Map(state.tokens.map((t) => [t.address.toLowerCase(), t.image])), [state.tokens]);
+  const prices = useMemo(() => (state.status === "loading" && state.tokens.length === 0 ? null : buildUsdPrices(state.tokens)), [state.status, state.tokens]);
   const onChanged = () => {
     void qc.invalidateQueries({ queryKey: ["positions"] });
     void qc.invalidateQueries({ queryKey: ["balances"] });
@@ -328,7 +333,7 @@ function Positions({ owner }: { owner: Address }) {
   }
   return (
     <>
-      <Summary positions={list} />
+      <Summary positions={list} prices={prices} />
       <div className={cn("mt-6 hidden gap-5 px-5 md:grid", COLS)} aria-hidden="true">
         <span className={LABEL}>Pool</span>
         <span className={LABEL}>Your liquidity</span>

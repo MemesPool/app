@@ -6,6 +6,7 @@ const TIMEOUT_MS = 8000;
 
 interface RawQuote {
   symbol?: unknown;
+  usd?: unknown;
 }
 
 interface RawToken {
@@ -58,6 +59,7 @@ function normalize(raw: RawToken): MontraToken | null {
     holders: num(raw.holders),
     createdAt: isoFromMs(raw.launchedAt),
     quote: str(raw.quote?.symbol),
+    quoteUsd: num(raw.quote?.usd),
     official: raw.montra === "official",
     migrated: raw.graduation?.stage === "graduated",
     migrationProgressPct: bps === null ? null : Math.min(Math.max(bps / 100, 0), 100),
