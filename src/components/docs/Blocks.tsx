@@ -3,17 +3,25 @@ import { cn } from "@/lib/cn";
 import type { Block } from "@/content/docs";
 import { EXPLORER } from "@/lib/chain";
 
-/** Renders `backtick` spans as mono terms. */
+/** Renders `backtick` spans as mono terms and bare https:// URLs as links. */
 function Inline({ text }: { text: string }): ReactNode {
-  return text.split(/(`[^`]+`)/g).map((part, i) =>
-    part.startsWith("`") ? (
-      <code key={i} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.88em] text-bone">
-        {part.slice(1, -1)}
-      </code>
-    ) : (
-      part
-    ),
-  );
+  return text.split(/(`[^`]+`|https:\/\/[^\s)]+)/g).map((part, i) => {
+    if (part.startsWith("`")) {
+      return (
+        <code key={i} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.88em] text-bone">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith("https://")) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noreferrer" className="text-coral underline decoration-coral/40 underline-offset-2 hover:decoration-coral">
+          {part.replace(/^https:\/\//, "")}
+        </a>
+      );
+    }
+    return part;
+  });
 }
 
 export function Blocks({ blocks }: { blocks: Block[] }) {

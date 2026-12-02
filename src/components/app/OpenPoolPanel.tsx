@@ -415,7 +415,7 @@ function TokenPoolPanel({ token }: { token: MontraToken }) {
         ) : (
           <WalletButton block up />
         )}
-        <p className="m-0 text-center font-mono text-[0.64rem] text-bone/45">Contracts are unaudited. Use at your own risk.</p>
+        <p className="m-0 text-center font-mono text-[0.64rem] text-bone/45">Internal review only, no third-party audit yet. Use at your own risk.</p>
       </div>
     </div>
   );

@@ -388,7 +388,7 @@ export const DOC_PAGES: DocPage[] = [
         id: "the-chain",
         title: "The chain",
         blocks: [
-          { type: "p", text: "Pools live on Elysium, an L2 for the Hyperliquid ecosystem. Montra tokens, pools and positions all exist on this chain." },
+          { type: "p", text: "Pools live on Elysium (chain ID 99901), an L2 for the Hyperliquid ecosystem. Montra tokens, pools and positions all exist on this chain." },
         ],
       },
       {
@@ -417,7 +417,7 @@ export const DOC_PAGES: DocPage[] = [
         id: "addresses",
         title: "Addresses",
         blocks: [
-          { type: "p", text: "Pools are standard Uniswap v4 pools. Memes Pool adds one hook that checks a pool when it is created and keeps a registry of opened pools. After that, swaps, deposits, fee collection and withdrawals go straight through Uniswap v4." },
+          { type: "p", text: "Pools are standard Uniswap v4 pools on Elysium (chain ID 99901). Memes Pool adds one hook that checks a pool when it is created and keeps a registry of opened pools. After that, swaps, deposits, fee collection and withdrawals go straight through Uniswap v4." },
           {
             type: "contracts",
             items: [
@@ -439,7 +439,8 @@ export const DOC_PAGES: DocPage[] = [
         id: "risk",
         title: "Risk",
         blocks: [
-          { type: "callout", kind: "Note", text: "Contracts are unaudited. Use at your own risk." },
+          { type: "callout", kind: "Note", text: "Contracts have an internal security review, published on GitHub. No third-party audit yet. Use at your own risk." },
+          { type: "p", text: "Review and report: https://github.com/MemesPool/audits" },
         ],
       },
     ],
