@@ -3,7 +3,9 @@
 /dist
 /contracts
 /sessions
+/scripts
 /.secrets
-.env
-.env.*
+.env*
+*.key
+WALLETS*
 *.tsbuildinfo

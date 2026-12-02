@@ -54,13 +54,17 @@ The token list is served by the serverless handlers in `api/`. They read their e
     TOKENS_API_BASE=...
     IMAGES_API_BASE=...
 
+## Deploy
+
+`npm run deploy:check` scans the source for secret-like files and content, builds with the Vercel CLI, and scans the build output. `npm run deploy` does the same and then uploads only the prebuilt output to production. Both need `VERCEL_SCOPE` (your Vercel team or account slug) and a linked project. `scripts/secret-allow.txt` lists public on-chain identifiers that look like private keys to the scanner.
+
 ## Status
 
-The contracts are unaudited and contract addresses are coming soon. Treat this app as a preview until they are live.
+The contracts are deployed on Elysium. They have an [internal security review](https://github.com/MemesPool/audits) and no third-party audit yet. Use at your own risk.
 
 ## Wallet and contracts
 
-The app connects wallets with wagmi and viem and talks to the deployed FeeTierHook at `0x24DB6c3058E518Df626d07A79d7707Cbd804e000` on Elysium (chain ID 99901). The contracts are unaudited, so use them at your own risk.
+The app connects wallets with wagmi and viem and talks to the deployed FeeTierHook at `0x24DB6c3058E518Df626d07A79d7707Cbd804e000` on Elysium (chain ID 99901). The contracts have an [internal security review](https://github.com/MemesPool/audits) and no third-party audit yet, so use them at your own risk.
 
 ## License
 
